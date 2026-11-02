@@ -56,6 +56,19 @@ def events(gen):
     return out
 
 
+FIXTURES = [  # throwaway rows so the tests don't depend on a scraped DB (CI starts empty)
+    {"src": "Test", "id": "1", "score": 88, "title": "Senior Backend Engineer", "company": "Acme", "loc": "Remote",
+     "hits": ["python", "fastapi"], "gaps": [], "notes": [], "cv": "Tailored CV text", "jd": "Python backend role."},
+    {"src": "Test", "id": "2", "score": 64, "title": "Python Developer", "company": "Beta", "loc": "Gurugram",
+     "hits": ["python"], "gaps": ["go"], "notes": [], "cv": "CV text"},
+]
+
+
+def clear_fixtures():
+    with db.connect() as c:
+        c.execute("DELETE FROM jobs WHERE src = 'Test'")
+
+
 def test_tools():
     t = agent.Tools()
     res, summary, cards = t.run("search_jobs", {"band": "Strong", "limit": 5})
@@ -104,5 +117,11 @@ def test_loop():
 
 
 if __name__ == "__main__":
-    test_tools()
-    test_loop()
+    db.init()
+    clear_fixtures()
+    db.ingest(FIXTURES)
+    try:
+        test_tools()
+        test_loop()
+    finally:
+        clear_fixtures()
