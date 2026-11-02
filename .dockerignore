@@ -1,0 +1,13 @@
+.git
+.env
+pipeline/.env
+pipeline/venv
+pipeline/env
+pipeline/__pycache__
+pipeline/.scan_cache
+pipeline/.post.lock
+web/node_modules
+web/dist
+**/__pycache__
+**/*.pyc
+*.xlsx

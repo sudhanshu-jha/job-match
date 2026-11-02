@@ -1,0 +1,24 @@
+# secrets
+.env
+pipeline/.env
+# environments / builds
+pipeline/venv/
+web/node_modules/
+web/dist/
+__pycache__/
+*.pyc
+.DS_Store
+# daily scrape data and outputs (personal, regenerated each run)
+pipeline/.scan_cache/
+pipeline/.post.lock
+pipeline/naukri_*.txt
+pipeline/linkedin*.txt
+pipeline/linkedin.json
+pipeline/naukri.json
+pipeline/seen_ids.json
+*.xlsx
+pipeline/env
+# local tooling
+.playwright-mcp/
+*.log
+.ruff_cache/

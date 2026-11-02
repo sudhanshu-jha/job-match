@@ -1,0 +1,7 @@
+target-version = "py313"
+line-length = 160
+exclude = ["venv"]
+
+[lint]
+# Compact one-liners are house style here.
+ignore = ["E701", "E702", "E401", "E402", "E731"]

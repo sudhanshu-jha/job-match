@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: jobmatch
+      POSTGRES_USER: jobmatch
+      POSTGRES_PASSWORD: jobmatch
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobmatch -d jobmatch"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: job-match-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://jobmatch:jobmatch@db:5432/jobmatch
+      HOME: /data   # browser profiles live at /data/.jobmatch-browser*
+    env_file:
+      - path: pipeline/.env
+        required: false
+    ports:
+      - "8000:8000"
+    shm_size: 1gb   # Chromium crashes with Docker's 64MB /dev/shm
+    init: true      # tini as PID 1 reaps Chromium orphans; uvicorn as PID 1 leaves zombies after a stop
+    volumes:
+      - scancache:/app/pipeline/.scan_cache   # own volume: never share the host's live cache
+      - browser:/data   # login profile + per-source copies, shared with the login service
+
+  # One-time sign-in: docker compose run --rm --service-ports login
+  # then open http://localhost:6080/vnc.html, log in, press Enter in the terminal.
+  login:
+    image: job-match-app
+    profiles: ["login"]
+    environment:
+      HOME: /data
+      DISPLAY: ":99"
+    ports:
+      - "127.0.0.1:6080:6080"   # VNC has no password, so loopback only
+    shm_size: 1gb
+    volumes:
+      - browser:/data
+    stdin_open: true
+    tty: true
+    command: >
+      sh -c "Xvfb :99 -screen 0 1400x1100x24 & sleep 1;
+      x11vnc -display :99 -forever -nopw -localhost -quiet &
+      websockify --web /usr/share/novnc 6080 localhost:5900 >/dev/null 2>&1 &
+      python job_scan.py --login"
+
+volumes:
+  pgdata:
+  scancache:
+  browser:
